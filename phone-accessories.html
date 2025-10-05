@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Accessories - OrionHub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2196F3">
+    <link rel="icon" href="icon-192x192.png">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <a href="index.html" style="text-decoration: none; color: white;">
+                    <i class="fas fa-arrow-left"></i> Back to OrionHub
+                </a>
+            </div>
+
+            <!-- Desktop Search Box -->
+            <div class="nav-search-desktop">
+                <div class="search-box-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="header-search" placeholder="Search products..." autocomplete="off">
+                    <kbd class="search-shortcut">Ctrl+K</kbd>
+                </div>
+            </div>
+
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html#electronics" class="nav-link">Electronics</a>
+                <a href="index.html#repairs" class="nav-link">Repairs</a>
+                <a href="index.html#movies" class="nav-link">Movies</a>
+                <a href="index.html#contact" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Category Header -->
+        <section class="category-header">
+            <div class="container">
+                <div class="category-info">
+                    <div class="category-icon-large">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="category-details">
+                        <h1>Phone Accessories</h1>
+                        <p>Discover the perfect accessories to enhance and protect your mobile devices</p>
+                        <div class="category-stats">
+                            <span class="stat"><strong>50+</strong> Products</span>
+                            <span class="stat"><strong>4.8★</strong> Average Rating</span>
+                            <span class="stat"><strong>Free Shipping</strong> on orders $25+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section class="products-section">
+            <div class="container">
+                <!-- Filter and Sort -->
+                <div class="product-controls">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="product-search" placeholder="Search accessories...">
+                    </div>
+                    <div class="sort-controls">
+                        <select id="sort-select">
+                            <option value="featured">Featured</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="newest">Newest First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Lingo Chatbot -->
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-toggle" id="chatbot-toggle" title="Chat with Lingo">
+            <i class="fas fa-robot"></i>
+            <span class="chatbot-badge" id="chatbot-badge">1</span>
+        </div>
+
+        <div class="chatbot-window" id="chatbot-window">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="chatbot-info">
+                    <h4>Lingo Assistant</h4>
+                    <span class="chatbot-status">Online</span>
+                </div>
+                <button class="chatbot-close" id="chatbot-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="chatbot-messages" id="chatbot-messages">
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>Hello! I'm Lingo, your OrionHub assistant! 👋</p>
+                        <p>You're currently browsing Phone Accessories. I can help you find the perfect cases, chargers, and accessories for your mobile devices. What would you like to know?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chatbot-input-area">
+                <div class="chatbot-suggestions" id="chatbot-suggestions">
+                    <button class="suggestion-btn" data-message="Show me popular cases">Popular Cases</button>
+                    <button class="suggestion-btn" data-message="What chargers do you recommend?">Best Chargers</button>
+                    <button class="suggestion-btn" data-message="How do I buy items?">Buy Items</button>
+                    <button class="suggestion-btn" data-message="Go back to main page">Main Page</button>
+                </div>
+
+                <div class="chatbot-input-container">
+                    <input type="text" id="chatbot-input" placeholder="Type your message..." autocomplete="off">
+                    <button id="chatbot-send">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 OrionHub. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="index.html#privacy">Privacy Policy</a>
+                <a href="index.html#terms">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="categories.js"></script>
+    <script src="chatbot.js"></script>
+</body>
+</html>
