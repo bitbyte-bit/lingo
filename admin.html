@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrionHub Admin Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+        }
+        
+        .login-box h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .login-box p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .login-box button:hover {
+            background: #5568d3;
+        }
+        
+        .login-error {
+            color: #e74c3c;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard-container {
+            display: none;
+        }
+        
+        .dashboard-header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dashboard-header h1 {
+            font-size: 24px;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .dashboard-nav {
+            background: #34495e;
+            padding: 0;
+        }
+        
+        .dashboard-nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .dashboard-nav li {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .dashboard-nav a {
+            display: block;
+            padding: 15px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            text-align: center;
+            transition: background 0.3s;
+        }
+        
+        .dashboard-nav a:hover, .dashboard-nav a.active {
+            background: #2c3e50;
+        }
+        
+        .dashboard-nav a i {
+            margin-right: 8px;
+        }
+        
+        .dashboard-content {
+            padding: 30px;
+        }
+        
+        .dashboard-section {
+            display: none;
+        }
+        
+        .dashboard-section.active {
+            display: block;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-header h2 {
+            color: #2c3e50;
+        }
+        
+        .add-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .add-btn:hover {
+            background: #219a52;
+        }
+        
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .data-table th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .edit-btn, .delete-btn, .view-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .edit-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .view-btn {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .modal-header h2 {
+            color: #2c3e50;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .submit-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .cancel-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .count {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        .status-pending {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .status-completed {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-cancelled {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .status-read {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-unread {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .data-table {
+                font-size: 12px;
+            }
+            
+            .data-table th, .data-table td {
+                padding: 10px 8px;
+            }
+            
+            .action-btns {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <h1><i class="fas fa-shield-alt"></i> OrionHub Admin</h1>
+            <p>Enter your admin credentials to access the dashboard</p>
+            <form id="loginForm">
+                <input type="email" id="adminEmail" placeholder="Email" required value="orion@zion.com">
+                <input type="password" id="adminPassword" placeholder="Password" required value="zionn">
+                <button type="submit">Login</button>
+            </form>
+            <p class="login-error" id="loginError">Invalid credentials. Please try again.</p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboard">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-cog"></i> OrionHub Admin Dashboard</h1>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+        
+        <nav class="dashboard-nav">
+            <ul>
+                <li><a href="#" class="active" onclick="showSection('overview')">
+                    <i class="fas fa-home"></i> Overview
+                </a></li>
+                <li><a href="#" onclick="showSection('users')">
+                    <i class="fas fa-users"></i> Users
+                </a></li>
+                <li><a href="#" onclick="showSection('bookings')">
+                    <i class="fas fa-tools"></i> Repair Bookings
+                </a></li>
+                <li><a href="#" onclick="showSection('messages')">
+                    <i class="fas fa-envelope"></i> Contact Messages
+                </a></li>
+                <li><a href="#" onclick="showSection('products')">
+                    <i class="fas fa-box"></i> Products
+                </a></li>
+                <li><a href="#" onclick="showSection('categories')">
+                    <i class="fas fa-tags"></i> Categories
+                </a></li>
+                <li><a href="#" onclick="showSection('movies')">
+                    <i class="fas fa-film"></i> Movies
+                </a></li>
+            </ul>
+        </nav>
+        
+        <div class="dashboard-content">
+            <!-- Overview Section -->
+            <div class="dashboard-section active" id="overview">
+                <h2>Dashboard Overview</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <h3>Total Users</h3>
+                        <div class="count" id="userCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Repair Bookings</h3>
+                        <div class="count" id="bookingCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Contact Messages</h3>
+                        <div class="count" id="messageCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Products</h3>
+                        <div class="count" id="productCount">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Users Section -->
+            <div class="dashboard-section" id="users">
+                <div class="section-header">
+                    <h2>Users Management</h2>
+                    <button class="add-btn" onclick="showUserModal()">
+                        <i class="fas fa-plus"></i> Add User
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+            </div>
+            
+            <!-- Bookings Section -->
+            <div class="dashboard-section" id="bookings">
+                <div class="section-header">
+                    <h2>Repair Bookings</h2>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Device</th>
+                            <th>Issue</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTable"></tbody>
+                </table>
+            </div>
+            
+            <!-- Messages Section -->
+            <div class="dashboard-section" id="messages">
+                <div class="section-header">
+                    <h2>Contact Messages</h2>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messagesTable"></tbody>
+                </table>
+            </div>
+            
+            <!-- Products Section -->
+            <div class="dashboard-section" id="products">
+                <div class="section-header">
+                    <h2>Products Management</h2>
+                    <button class="add-btn" onclick="showProductModal()">
+                        <i class="fas fa-plus"></i> Add Product
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable"></tbody>
+                </table>
+            </div>
+            
+            <!-- Categories Section -->
+            <div class="dashboard-section" id="categories">
+                <div class="section-header">
+                    <h2>Categories Management</h2>
+                    <button class="add-btn" onclick="showCategoryModal()">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Slug</th>
+                            <th>Description</th>
+                            <th>Icon</th>
+                            <th>Products</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTable"></tbody>
+                </table>
+            </div>
+            
+            <!-- Movies Section -->
+            <div class="dashboard-section" id="movies">
+                <div class="section-header">
+                    <h2>Movies Management</h2>
+                    <button class="add-btn" onclick="showMovieModal()">
+                        <i class="fas fa-plus"></i> Add Movie
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Genre</th>
+                            <th>Rating</th>
+                            <th>Overview</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="moviesTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="userModalTitle">Add User</h2>
+                <button class="close-modal" onclick="closeModal('userModal')">&times;</button>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="userEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="userPhone">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="userPassword">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal('userModal')">Cancel</button>
+                    <button type="submit" class="submit-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle">Add Product</h2>
+                <button class="close-modal" onclick="closeModal('productModal')">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="productDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="number" id="productPrice" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="productImageUrl">
+                </div>
+                <div class="form-group">
+                    <label>In Stock</label>
+                    <select id="productInStock">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal('productModal')">Cancel</button>
+                    <button type="submit" class="submit-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">Add Category</h2>
+                <button class="close-modal" onclick="closeModal('categoryModal')">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <input type="hidden" id="categoryId">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="categoryName" required>
+                </div>
+                <div class="form-group">
+                    <label>Slug</label>
+                    <input type="text" id="categorySlug" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="categoryDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Icon (Font Awesome class)</label>
+                    <input type="text" id="categoryIcon" placeholder="e.g., fa-mobile-alt">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal('categoryModal')">Cancel</button>
+                    <button type="submit" class="submit-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Movie Modal -->
+    <div class="modal" id="movieModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="movieModalTitle">Add Movie</h2>
+                <button class="close-modal" onclick="closeModal('movieModal')">&times;</button>
+            </div>
+            <form id="movieForm">
+                <input type="hidden" id="movieId">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="movieTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <select id="movieGenre" required>
+                        <option value="action">Action</option>
+                        <option value="comedy">Comedy</option>
+                        <option value="drama">Drama</option>
+                        <option value="horror">Horror</option>
+                        <option value="sci-fi">Sci-Fi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Rating</label>
+                    <input type="number" id="movieRating" step="0.1" min="0" max="10" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Overview</label>
+                    <textarea id="movieOverview"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Poster URL</label>
+                    <input type="url" id="moviePosterUrl">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal('movieModal')">Cancel</button>
+                    <button type="submit" class="submit-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Status Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Booking Status</h2>
+                <button class="close-modal" onclick="closeModal('bookingModal')">&times;</button>
+            </div>
+            <form id="bookingForm">
+                <input type="hidden" id="bookingId">
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="bookingStatus" required>
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal('bookingModal')">Cancel</button>
+                    <button type="submit" class="submit-btn">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Admin credentials
+        const ADMIN_EMAIL = 'orion@zion.com';
+        const ADMIN_PASSWORD = 'zionn';
+        
+        let isLoggedIn = false;
+        
+        // Check if already logged in
+        if (sessionStorage.getItem('adminLoggedIn') === 'true') {
+            showDashboard();
+        }
+        
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                sessionStorage.setItem('adminLoggedIn', 'true');
+                isLoggedIn = true;
+                showDashboard();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+        
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            loadAllData();
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('adminLoggedIn');
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+        
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.dashboard-nav a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.closest('a').classList.add('active');
+            
+            // Load data for section
+            switch(sectionId) {
+                case 'overview': loadOverview(); break;
+                case 'users': loadUsers(); break;
+                case 'bookings': loadBookings(); break;
+                case 'messages': loadMessages(); break;
+                case 'products': loadProducts(); break;
+                case 'categories': loadCategories(); break;
+                case 'movies': loadMovies(); break;
+            }
+        }
+        
+        // API Helpers
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const options = {
+                method: method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+            const response = await fetch(endpoint, options);
+            return await response.json();
+        }
+        
+        // Load all data
+        async function loadAllData() {
+            loadOverview();
+        }
+        
+        // Overview
+        async function loadOverview() {
+            const [users, bookings, messages, products] = await Promise.all([
+                apiCall('/api/users'),
+                apiCall('/api/repair-bookings'),
+                apiCall('/api/contact-messages'),
+                apiCall('/api/products')
+            ]);
+            
+            document.getElementById('userCount').textContent = users.data ? users.data.length : 0;
+            document.getElementById('bookingCount').textContent = bookings.data ? bookings.data.length : 0;
+            document.getElementById('messageCount').textContent = messages.data ? messages.data.length : 0;
+            document.getElementById('productCount').textContent = products.data ? products.data.length : 0;
+        }
+        
+        // Users
+        async function loadUsers() {
+            const result = await apiCall('/api/users');
+            const tbody = document.getElementById('usersTable');
+            
+            if (!result.data || result.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="loading">No users found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = result.data.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone || '-'}</td>
+                    <td>${user.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</td>
+                    <td class="action-btns">
+                        <button class="edit-btn" onclick="editUser(${user.id}, '${user.name}', '${user.email}', '${user.phone || ''}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteUser(${user.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function showUserModal(user = null) {
+            document.getElementById('userModal').style.display = 'block';
+            document.getElementById('userModalTitle').textContent = user ? 'Edit User' : 'Add User';
+            
+            if (user) {
+                document.getElementById('userId').value = user.id;
+                document.getElementById('userName').value = user.name;
+                document.getElementById('userEmail').value = user.email;
+                document.getElementById('userPhone').value = user.phone || '';
+                document.getElementById('userPassword').value = '';
+            } else {
+                document.getElementById('userForm').reset();
+                document.getElementById('userId').value = '';
+            }
+        }
+        
+        function editUser(id, name, email, phone) {
+            showUserModal({ id, name, email, phone });
+        }
+        
+        document.getElementById('userForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('userId').value;
+            const data = {
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                phone: document.getElementById('userPhone').value,
+                password: document.getElementById('userPassword').value
+            };
+            
+            if (id) {
+                await apiCall(`/api/users/${id}`, 'PUT', data);
+            } else {
+                await apiCall('/api/users', 'POST', data);
+            }
+            
+            closeModal('userModal');
+            loadUsers();
+        });
+        
+        async function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                await apiCall(`/api/users/${id}`, 'DELETE');
+                loadUsers();
+            }
+        }
+        
+        // Bookings
+        async function loadBookings() {
+            const result = await apiCall('/api/repair-bookings');
+            const tbody = document.getElementById('bookingsTable');
+            
+            if (!result.data || result.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="loading">No bookings found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = result.data.map(booking => `
+                <tr>
+                    <td>${booking.id}</td>
+                    <td>${booking.name}</td>
+                    <td>${booking.email}</td>
+                    <td>${booking.phone}</td>
+                    <td>${booking.device_type}</td>
+                    <td>${booking.issue_description ? booking.issue_description.substring(0, 30) + '...' : '-'}</td>
+                    <td><span class="status-badge status-${booking.status}">${booking.status}</span></td>
+                    <td class="action-btns">
+                        <button class="edit-btn" onclick="editBooking(${booking.id}, '${booking.status}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteBooking(${booking.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function editBooking(id, status) {
+            document.getElementById('bookingId').value = id;
+            document.getElementById('bookingStatus').value = status;
+            document.getElementById('bookingModal').style.display = 'block';
+        }
+        
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('bookingId').value;
+            const status = document.getElementById('bookingStatus').value;
+            
+            await apiCall(`/api/repair-bookings/${id}/status`, 'PUT', { status });
+            
+            closeModal('bookingModal');
+            loadBookings();
+        });
+        
+        async function deleteBooking(id) {
+            if (confirm('Are you sure you want to delete this booking?')) {
+                await apiCall(`/api/repair-bookings/${id}`, 'DELETE');
+                loadBookings();
+            }
+        }
+        
+        // Messages
+        async function loadMessages() {
+            const result = await apiCall('/api/contact-messages');
+            const tbody = document.getElementById('messagesTable');
+            
+            if (!result.data || result.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="loading">No messages found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = result.data.map(msg => `
+                <tr>
+                    <td>${msg.id}</td>
+                    <td>${msg.name}</td>
+                    <td>${msg.email}</td>
+                    <td>${msg.phone || '-'}</td>
+                    <td>${msg.message ? msg.message.substring(0, 40) + '...' : '-'}</td>
+                    <td><span class="status-badge status-${msg.status}">${msg.status}</span></td>
+                    <td class="action-btns">
+                        <button class="edit-btn" onclick="toggleMessageStatus(${msg.id}, '${msg.status}')">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteMessage(${msg.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function toggleMessageStatus(id, currentStatus) {
+            const newStatus = currentStatus === 'read' ? 'unread' : 'read';
+            await apiCall(`/api/contact-messages/${id}/status`, 'PUT', { status: newStatus });
+            loadMessages();
+        }
+        
+        async function deleteMessage(id) {
+            if (confirm('Are you sure you want to delete this message?')) {
+                await apiCall(`/api/contact-messages/${id}`, 'DELETE');
+                loadMessages();
+            }
+        }
+        
+        // Products
+        async function loadProducts() {
+            const result = await apiCall('/api/products');
+            const tbody = document.getElementById('productsTable');
+            
+            if (!result.data || result.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="loading">No products found</td></tr>';
+                return;
+            }
+            
+            // Load categories for dropdown
+            const catResult = await apiCall('/api/categories');
+            const categorySelect = document.getElementById('productCategory');
+            categorySelect.innerHTML = '<option value="">Select Category</option>';
+            if (catResult.data) {
+                catResult.data.forEach(cat => {
+                    categorySelect.innerHTML += `<option value="${cat.slug}">${cat.name}</option>`;
+                });
+            }
+            
+            tbody.innerHTML = result.data.map(product => `
+                <tr>
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${product.description ? product.description.substring(0, 30) + '...' : '-'}</td>
+                    <td>$${product.price || 0}</td>
+                    <td>${product.in_stock ? 'Yes' : 'No'}</td>
+                    <td class="action-btns">
+                        <button class="edit-btn" onclick="editProduct(${product.id}, '${product.name}', '${product.category}', '${product.description || ''}', ${product.price}, '${product.image_url || ''}', ${product.in_stock})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteProduct(${product.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function showProductModal() {
+            document.getElementById('productModal').style.display = 'block';
+            document.getElementById('productModalTitle').textContent = 'Add Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+        }
+        
+        function editProduct(id, name, category, description, price, imageUrl, inStock) {
+            document.getElementById('productId').value = id;
+            document.getElementById('productName').value = name;
+            document.getElementById('productCategory').value = category;
+            document.getElementById('productDescription').value = description;
+            document.getElementById('productPrice').value = price;
+            document.getElementById('productImageUrl').value = imageUrl;
+            document.getElementById('productInStock').value = inStock ? '1' : '0';
+            document.getElementById('productModalTitle').textContent = 'Edit Product';
+            document.getElementById('productModal').style.display = 'block';
+        }
+        
+        document.getElementById('productForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('productId').value;
+            const data = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                description: document.getElementById('productDescription').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                image_url: document.getElementById('productImageUrl').value,
+                in_stock: parseInt(document.getElementById('productInStock').value)
+            };
+            
+            if (id) {
+                await apiCall(`/api/products/${id}`, 'PUT', data);
+            } else {
+                await apiCall('/api/products', 'POST', data);
+            }
+            
+            closeModal('productModal');
+            loadProducts();
+        });
+        
+        async function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                await apiCall(`/api/products/${id}`, 'DELETE');
+                loadProducts();
+            }
+        }
+        
+        // Categories
+        async function loadCategories() {
+            const result = await apiCall('/api/categories');
+            const tbody = document.getElementById('categoriesTable');
+            
+            if (!result.data || result.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="loading">No categories found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = result.data.map(cat => `
+                <tr>
+                    <td>${cat.id}</td>
+                    <td>${cat.name}</td>
+                    <td>${cat.slug}</td>
+                    <td>${cat.description ? cat.description.substring(0, 30) + '...' : '-'}</td>
+                    <td><i class="fas ${cat.icon}"></i> ${cat.icon || '-'}</td>
+                    <td>${cat.product_count || 0}</td>
+                    <td class="action-btns">
+                        <button class="edit-btn" onclick="editCategory(${cat.id}, '${cat.name}', '${cat.slug}', '${cat.description || ''}', '${cat.icon || ''}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteCategory(${cat.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function showCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'block';
+            document.getElementById('categoryModalTitle').textContent = 'Add Category';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryId').value = '';
+        }
+        
+        function editCategory(id, name, slug, description, icon) {
+            document.getElementById('categoryId').value = id;
+            document.getElementById('categoryName').value = name;
+            document.getElementById('categorySlug').value = slug;
+            document.getElementById('categoryDescription').value = description;
+            document.getElementById('categoryIcon').value = icon;
+            document.getElementById('categoryModalTitle').textContent = 'Edit Category';
+            document.getElementById('categoryModal').style.display = 'block';
+        }
+        
+        document.getElementById('categoryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('categoryId').value;
+            const data = {
+                name: document.getElementById('categoryName').value,
+                slug: document.getElementById('categorySlug').value,
+                description: document.getElementById('categoryDescription').value,
+                icon: document.getElementById('categoryIcon').value
+            };
+            
+            if (id) {
+                await apiCall(`/api/categories/${id}`, 'PUT', data);
+            } else {
+                await apiCall('/api/categories', 'POST', data);
+            }
+            
+            closeModal('categoryModal');
+            loadCategories();
+        });
+        
+        async function deleteCategory(id) {
+            if (confirm('Are you sure you want to delete this category?')) {
+                await apiCall(`/api/categories/${id}`, 'DELETE');
+                loadCategories();
+            }
+        }
+        
+        // Movies
+        async function loadMovies() {
+            const result = await apiCall('/api/movies');
+            const tbody = document.getElementById('moviesTable');
+            
+            if (!result.data || result.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="loading">No movies found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = result.data.map(movie => `
+                <tr>
+                    <td>${movie.id}</td>
+                    <td>${movie.title}</td>
+                    <td>${movie.genre}</td>
+                    <td>⭐ ${movie.rating}</td>
+                    <td>${movie.overview ? movie.overview.substring(0, 40) + '...' : '-'}</td>
+                    <td class="action-btns">
+                        <button class="edit-btn" onclick="editMovie(${movie.id}, '${movie.title}', '${movie.genre}', ${movie.rating}, '${movie.overview || ''}', '${movie.poster_url || ''}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteMovieData(${movie.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function showMovieModal() {
+            document.getElementById('movieModal').style.display = 'block';
+            document.getElementById('movieModalTitle').textContent = 'Add Movie';
+            document.getElementById('movieForm').reset();
+            document.getElementById('movieId').value = '';
+        }
+        
+        function editMovie(id, title, genre, rating, overview, posterUrl) {
+            document.getElementById('movieId').value = id;
+            document.getElementById('movieTitle').value = title;
+            document.getElementById('movieGenre').value = genre;
+            document.getElementById('movieRating').value = rating;
+            document.getElementById('movieOverview').value = overview;
+            document.getElementById('moviePosterUrl').value = posterUrl;
+            document.getElementById('movieModalTitle').textContent = 'Edit Movie';
+            document.getElementById('movieModal').style.display = 'block';
+        }
+        
+        document.getElementById('movieForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('movieId').value;
+            const data = {
+                title: document.getElementById('movieTitle').value,
+                genre: document.getElementById('movieGenre').value,
+                rating: parseFloat(document.getElementById('movieRating').value),
+                overview: document.getElementById('movieOverview').value,
+                poster_url: document.getElementById('moviePosterUrl').value
+            };
+            
+            if (id) {
+                await apiCall(`/api/movies/${id}`, 'PUT', data);
+            } else {
+                await apiCall('/api/movies', 'POST', data);
+            }
+            
+            closeModal('movieModal');
+            loadMovies();
+        });
+        
+        async function deleteMovieData(id) {
+            if (confirm('Are you sure you want to delete this movie?')) {
+                await apiCall(`/api/movies/${id}`, 'DELETE');
+                loadMovies();
+            }
+        }
+        
+        // Modal helpers
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

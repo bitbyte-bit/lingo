@@ -239,51 +239,108 @@ class ElectroTechHub {
 
     // Movie Data and Filtering
     async loadMovies() {
-        // Sample movie data - in a real app, this would come from an API
-        this.movies = [
-            {
-                title: "The Digital Revolution",
-                genre: "sci-fi",
-                rating: "8.5",
-                overview: "A thrilling sci-fi adventure about AI and human connection in a digital world.",
-                poster: "https://via.placeholder.com/300x450/2196F3/FFFFFF?text=Digital+Revolution"
-            },
-            {
-                title: "Comedy Circuit",
-                genre: "comedy",
-                rating: "7.2",
-                overview: "A hilarious comedy about tech entrepreneurs and their wild startup journey.",
-                poster: "https://via.placeholder.com/300x450/FF9800/FFFFFF?text=Comedy+Circuit"
-            },
-            {
-                title: "Action Protocol",
-                genre: "action",
-                rating: "9.1",
-                overview: "High-octane action thriller featuring elite hackers and corporate espionage.",
-                poster: "https://via.placeholder.com/300x450/4CAF50/FFFFFF?text=Action+Protocol"
-            },
-            {
-                title: "The Silent Drama",
-                genre: "drama",
-                rating: "8.8",
-                overview: "A poignant drama exploring the impact of technology on human relationships.",
-                poster: "https://via.placeholder.com/300x450/9C27B0/FFFFFF?text=Silent+Drama"
-            },
-            {
-                title: "Horror Code",
-                genre: "horror",
-                rating: "7.9",
-                overview: "A terrifying horror story about a rogue AI that becomes self-aware.",
-                poster: "https://via.placeholder.com/300x450/F44336/FFFFFF?text=Horror+Code"
-            },
-            {
-                title: "Future Shock",
-                genre: "sci-fi",
-                rating: "8.3",
-                overview: "Exploring the consequences of rapid technological advancement on society.",
-                poster: "https://via.placeholder.com/300x450/607D8B/FFFFFF?text=Future+Shock"
+        try {
+            // Fetch movies from API
+            const response = await fetch('/api/movies');
+            const data = await response.json();
+            
+            if (data.success && data.data) {
+                this.movies = data.data;
+            } else {
+                // Fallback to sample data if API fails
+                this.movies = [
+                    {
+                        title: "The Digital Revolution",
+                        genre: "sci-fi",
+                        rating: "8.5",
+                        overview: "A thrilling sci-fi adventure about AI and human connection in a digital world.",
+                        poster: "https://via.placeholder.com/300x450/2196F3/FFFFFF?text=Digital+Revolution"
+                    },
+                    {
+                        title: "Comedy Circuit",
+                        genre: "comedy",
+                        rating: "7.2",
+                        overview: "A hilarious comedy about tech entrepreneurs and their wild startup journey.",
+                        poster: "https://via.placeholder.com/300x450/FF9800/FFFFFF?text=Comedy+Circuit"
+                    },
+                    {
+                        title: "Action Protocol",
+                        genre: "action",
+                        rating: "9.1",
+                        overview: "High-octane action thriller featuring elite hackers and corporate espionage.",
+                        poster: "https://via.placeholder.com/300x450/4CAF50/FFFFFF?text=Action+Protocol"
+                    },
+                    {
+                        title: "The Silent Drama",
+                        genre: "drama",
+                        rating: "8.8",
+                        overview: "A poignant drama exploring the impact of technology on human relationships.",
+                        poster: "https://via.placeholder.com/300x450/9C27B0/FFFFFF?text=Silent+Drama"
+                    },
+                    {
+                        title: "Horror Code",
+                        genre: "horror",
+                        rating: "7.9",
+                        overview: "A terrifying horror story about a rogue AI that becomes self-aware.",
+                        poster: "https://via.placeholder.com/300x450/F44336/FFFFFF?text=Horror+Code"
+                    },
+                    {
+                        title: "Future Shock",
+                        genre: "sci-fi",
+                        rating: "8.3",
+                        overview: "Exploring the consequences of rapid technological advancement on society.",
+                        poster: "https://via.placeholder.com/300x450/607D8B/FFFFFF?text=Future+Shock"
+                    }
+                ];
             }
-        ];
+        } catch (error) {
+            // Fallback to sample data if fetch fails
+            console.error('Failed to load movies from API:', error);
+            this.movies = [
+                {
+                    title: "The Digital Revolution",
+                    genre: "sci-fi",
+                    rating: "8.5",
+                    overview: "A thrilling sci-fi adventure about AI and human connection in a digital world.",
+                    poster: "https://via.placeholder.com/300x450/2196F3/FFFFFF?text=Digital+Revolution"
+                },
+                {
+                    title: "Comedy Circuit",
+                    genre: "comedy",
+                    rating: "7.2",
+                    overview: "A hilarious comedy about tech entrepreneurs and their wild startup journey.",
+                    poster: "https://via.placeholder.com/300x450/FF9800/FFFFFF?text=Comedy+Circuit"
+                },
+                {
+                    title: "Action Protocol",
+                    genre: "action",
+                    rating: "9.1",
+                    overview: "High-octane action thriller featuring elite hackers and corporate espionage.",
+                    poster: "https://via.placeholder.com/300x450/4CAF50/FFFFFF?text=Action+Protocol"
+                },
+                {
+                    title: "The Silent Drama",
+                    genre: "drama",
+                    rating: "8.8",
+                    overview: "A poignant drama exploring the impact of technology on human relationships.",
+                    poster: "https://via.placeholder.com/300x450/9C27B0/FFFFFF?text=Silent+Drama"
+                },
+                {
+                    title: "Horror Code",
+                    genre: "horror",
+                    rating: "7.9",
+                    overview: "A terrifying horror story about a rogue AI that becomes self-aware.",
+                    poster: "https://via.placeholder.com/300x450/F44336/FFFFFF?text=Horror+Code"
+                },
+                {
+                    title: "Future Shock",
+                    genre: "sci-fi",
+                    rating: "8.3",
+                    overview: "Exploring the consequences of rapid technological advancement on society.",
+                    poster: "https://via.placeholder.com/300x450/607D8B/FFFFFF?text=Future+Shock"
+                }
+            ];
+        }
 
         this.displayMovies(this.movies);
     }
@@ -293,7 +350,7 @@ class ElectroTechHub {
 
         this.movieGrid.innerHTML = movies.map(movie => `
             <div class="movie-card">
-                <img src="${movie.poster}" alt="${movie.title}" class="movie-poster" loading="lazy">
+                <img src="${movie.poster_url || movie.poster}" alt="${movie.title}" class="movie-poster" loading="lazy">
                 <button class="movie-view-btn" data-movie-id="${movie.id}">
                     <i class="fas fa-eye"></i> View Details
                 </button>
@@ -419,6 +476,7 @@ class ElectroTechHub {
         // Create movie details modal
         const modal = document.createElement('div');
         modal.className = 'movie-modal';
+        const posterUrl = movie.poster_url || movie.poster;
         modal.innerHTML = `
             <div class="movie-modal-content">
                 <div class="movie-modal-header">
@@ -427,7 +485,7 @@ class ElectroTechHub {
                 </div>
                 <div class="movie-modal-body">
                     <div class="movie-modal-poster">
-                        <img src="${movie.poster}" alt="${movie.title}">
+                        <img src="${posterUrl}" alt="${movie.title}">
                     </div>
                     <div class="movie-modal-info">
                         <div class="movie-modal-meta">
